@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 declare const __CONTACT_EMAIL_B64__: string
+declare const __CONTACT_WHATSAPP_B64__: string
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue'

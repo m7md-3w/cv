@@ -11,3 +11,4 @@ CV/
 
 # personal redaction settings (names, places)
 scripts/redact.local.json
+dist-print/

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { certsDrive, courses, languageCerts } from '@/content/certificates'
+import CertPreview from './CertPreview.vue'
 import { ui } from '@/content/ui'
 import { useLang } from '@/composables/useLang'
 import { fmtDate } from '@/composables/format'
@@ -20,14 +21,7 @@ const groups = [
         <span class="name">{{ t(c.title) }}</span>
         <span class="issuer muted">{{ t(c.issuer) }}</span>
         <span v-if="c.score" class="score">{{ t(c.score) }}</span>
-        <a
-          v-if="c.file"
-          class="btn view ctl"
-          :href="`/certificates/${c.file}`"
-          target="_blank"
-          rel="noopener"
-          :aria-label="`${t(ui.viewLabel)}: ${t(c.title)}`"
-        >{{ t(ui.view) }}</a>
+        <CertPreview v-if="c.file" class="view" :file="c.file" :title="t(c.title)" />
       </li>
     </ul>
   </div>
@@ -52,7 +46,7 @@ h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
 .name { font-weight: 500; }
 .issuer { grid-column: 2; font-size: 0.82rem; }
 .score { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-weight: 600; color: var(--accent); font-size: 0.85rem; }
-.view { grid-column: 4; grid-row: 1 / span 2; align-self: center; min-height: 1.9rem; font-size: 0.8rem; }
+.view { grid-column: 4; grid-row: 1 / span 2; align-self: center; }
 @media (max-width: 520px) {
   .cert { grid-template-columns: 1fr; }
   .date, .issuer, .score, .view { grid-column: auto; grid-row: auto; }

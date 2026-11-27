@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { education } from '@/content/education'
-import { ui } from '@/content/ui'
+import CertPreview from './CertPreview.vue'
 import { useLang } from '@/composables/useLang'
 
 const { t } = useLang()
 </script>
 
 <template>
-  <div class="card txt">
+  <div class="card edu txt">
     <div class="head">
       <h3>{{ t(education.title) }}</h3>
       <span class="muted" dir="ltr">{{ education.year }}</span>
@@ -15,7 +15,7 @@ const { t } = useLang()
     <p class="muted">{{ t(education.track) }}</p>
     <p class="grade">{{ t(education.grade) }}</p>
     <div class="links ctl">
-      <a class="btn" :href="`/certificates/${education.file}`" target="_blank" rel="noopener" :aria-label="t(ui.viewLabel)">{{ t(ui.view) }}</a>
+      <CertPreview :file="education.file" :title="t(education.title)" />
     </div>
   </div>
 </template>
