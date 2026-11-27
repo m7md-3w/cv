@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { profile } from '@/content/profile'
+import { ui } from '@/content/ui'
+import AiNote from './AiNote.vue'
 import { useLang } from '@/composables/useLang'
 
 const { t } = useLang()
@@ -19,6 +21,7 @@ onMounted(() => {
       <p class="title">{{ t(profile.title) }}</p>
       <p class="stack" dir="ltr">{{ t(profile.stack) }}</p>
       <p class="headline">{{ t(profile.headline) }}</p>
+      <AiNote :text="ui.aiIntro" class="intro-ai" />
     </div>
     <div class="contacts ctl">
       <a v-if="email" class="btn" :href="`mailto:${email}`">
@@ -44,5 +47,6 @@ h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; }
 .stack { margin: 0.25rem 0 0; color: var(--muted); font-family: var(--mono); font-size: 0.85rem; }
 html[data-lang='ar'] .stack { text-align: right; }
 .headline { margin: 1.5rem 0 0; max-width: 40rem; font-size: 1.1rem; color: var(--muted); }
+.intro-ai { margin-top: 1.1rem; max-width: 40rem; }
 .contacts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; }
 </style>

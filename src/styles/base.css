@@ -154,6 +154,7 @@ html[data-lang='ar'] .section > h2 { letter-spacing: 0; font-size: 0.95rem; }
   font-size: 0.875rem;
 }
 .ai-note b { color: var(--accent); white-space: nowrap; }
+@media (max-width: 560px) { .ai-note { flex-direction: column; gap: 0.2rem; } }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .prose p { margin: 0 0 1rem; max-width: 42rem; }
 .prose p:last-child { margin-bottom: 0; }

@@ -14,6 +14,10 @@ export const ui = {
   comingSoon: { en: 'Content coming soon.', ar: 'المحتوى قريبًا.' },
 
   ai: { en: 'AI', ar: 'الذكاء الاصطناعي' },
+  aiIntro: {
+    en: 'This site and several of my projects were made with the help of AI tools. Each project says how much, so you know what I did myself.',
+    ar: 'صُنع هذا الموقع وعدد من مشاريعي بمساعدة أدوات الذكاء الاصطناعي. كل مشروع يوضّح مقدار تلك المساعدة، لتعرف ما أنجزته بنفسي.',
+  },
   featured: { en: 'Featured', ar: 'مميّز' },
   privateRepo: { en: 'Private repo (publishing soon)', ar: 'مستودع خاص (يُنشر قريبًا)' },
   status: {
