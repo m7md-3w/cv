@@ -1,0 +1,69 @@
+# Build the site + both PDFs, then upload to Cloudflare Pages.
+# Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CV_EMAIL, CV_WHATSAPP
+# Variables: VITE_HOMELAB_URL, CF_PAGES_PROJECT
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *" # daily: refreshes the bundled homelab snapshot (the map's offline fallback)
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Browser for the PDFs
+        run: npx playwright install --with-deps chromium
+
+      - name: Refresh the bundled homelab snapshot (keeps the committed copy if the server is down)
+        env:
+          URL: ${{ vars.VITE_HOMELAB_URL }}
+        run: |
+          if [ -n "$URL" ] && curl -fsS --max-time 15 "$URL" -o /tmp/homelab.json && jq -e '.schema == 1 and (.nodes | length > 0)' /tmp/homelab.json >/dev/null; then
+            mv /tmp/homelab.json src/data/homelab.json && echo "snapshot refreshed"
+          else
+            echo "::warning::homelab snapshot unreachable, using the committed copy"
+          fi
+
+      - name: Build site + PDFs
+        env:
+          CV_EMAIL: ${{ secrets.CV_EMAIL }}
+          CV_WHATSAPP: ${{ secrets.CV_WHATSAPP }}
+          VITE_HOMELAB_URL: ${{ vars.VITE_HOMELAB_URL }}
+        run: npm run build
+
+      - name: Guard - the phone number must not be in the website
+        env:
+          CV_WHATSAPP: ${{ secrets.CV_WHATSAPP }}
+        run: |
+          digits=$(printf '%s' "$CV_WHATSAPP" | tr -cd '0-9')
+          b64=$(printf '%s' "$CV_WHATSAPP" | base64)
+          if [ -n "$digits" ] && grep -rqE "$digits|$b64" dist --include='*.js' --include='*.html' --include='*.css'; then
+            echo "::error::phone number found in the site build"; exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main --commit-dirty=true
