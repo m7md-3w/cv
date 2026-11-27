@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sections } from '@/content/sections'
 import { ui } from '@/content/ui'
 import { useLang } from '@/composables/useLang'
@@ -8,12 +8,34 @@ import { useScrollSpy } from '@/composables/useScrollSpy'
 const { t } = useLang()
 const active = useScrollSpy(sections.map((s) => s.id))
 const open = ref(false)
+
+// How far down the page the reader is (0–1); the phone's Sections button fills with it.
+const progress = ref(0)
+let frame = 0
+function measure() {
+  frame = 0
+  const room = document.documentElement.scrollHeight - innerHeight
+  progress.value = room > 0 ? Math.min(1, Math.max(0, scrollY / room)) : 1
+}
+const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure) }
+onMounted(() => {
+  measure()
+  addEventListener('scroll', onScroll, { passive: true })
+  addEventListener('resize', onScroll)
+})
+onBeforeUnmount(() => {
+  removeEventListener('scroll', onScroll)
+  removeEventListener('resize', onScroll)
+  cancelAnimationFrame(frame)
+})
 </script>
 
 <template>
-  <!-- Mobile only: opens the section list. Same corner in both languages. -->
+  <!-- Mobile only: opens the section list. Same corner in both languages. Its background
+       fills as you read down the page (from the right in Arabic). -->
   <button
     class="btn nav-toggle ctl"
+    :style="{ '--p': progress }"
     :aria-expanded="open"
     aria-controls="sidebar"
     @click="open = !open"
@@ -74,8 +96,25 @@ a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 
     left: var(--gutter);
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     z-index: 31;
+    isolation: isolate;
+    overflow: hidden;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.3rem;
+    font-size: 1rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
   }
+  .nav-toggle svg { width: 1.3rem; height: 1.3rem; }
+  .nav-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+  html[data-lang='ar'] .nav-toggle::before { transform-origin: right; }
   .sidebar {
     top: auto;
     bottom: 0;
