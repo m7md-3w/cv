@@ -3,7 +3,7 @@
  * The PDF version: same data as the website, shorter, one plain column.
  * Plain text and standard headings so ATS (applicant tracking systems) can read it.
  */
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { summary } from '@/content/about'
 import { courses, languageCerts } from '@/content/certificates'
 import { education } from '@/content/education'
@@ -28,6 +28,28 @@ const phone = decode(__CONTACT_WHATSAPP_B64__)
 const phoneShown = phone.replace(/^\+966(\d{2})(\d{3})(\d{4})$/, '+966 $1 $2 $3')
 const site = 'cv.3node.net'
 const github = profile.github.replace('https://', '')
+
+const updated = __CV_UPDATED__
+const version = __CV_VERSION__
+
+// Read by scripts/pdf.mjs and written into the PDF's metadata (Author, Subject, Keywords…).
+const meta = {
+  author: t(profile.name),
+  subject: `${t(profile.title)} · ${t(profile.stack).replace(/ · /g, ', ')}`,
+  keywords: 'Linux, Docker, Ansible, Python, FastAPI, Vue, TypeScript, PostgreSQL, Networking, Self-hosting',
+  lang: lang.value,
+  updated: __CV_UPDATED__,
+  version: __CV_VERSION__,
+  file: lang.value === 'ar' ? __CV_PDF_AR__ : __CV_PDF_EN__,
+}
+onMounted(() => {
+  for (const [k, v] of Object.entries(meta)) {
+    const m = document.createElement('meta')
+    m.name = `cv:${k}`
+    m.content = v
+    document.head.append(m)
+  }
+})
 
 const skillGroups = pillars.flatMap((p) => p.groups).filter((g) => g.pdf !== false)
 const pdfProjects = projects.filter((p) => p.pdf !== false)
@@ -141,7 +163,8 @@ const courseGroups = computed(() => {
     </section>
 
     <footer>
-      {{ t(pl.site) }}: <a :href="`https://${site}`"><bdi dir="ltr">{{ site }}</bdi></a>
+      <span>{{ t(pl.site) }}: <a :href="`https://${site}`"><bdi dir="ltr">{{ site }}</bdi></a></span>
+      <span>{{ t(pl.updated) }}: {{ fmtMonth(updated.slice(0, 7), lang) }} · {{ t(pl.version) }} <bdi dir="ltr">{{ version }}</bdi></span>
     </footer>
   </main>
 </template>
@@ -185,5 +208,5 @@ li { margin: 0.35mm 0; }
 .when { flex: none; color: #555; white-space: nowrap; }
 .note, .stack { margin-top: 0.4mm; color: #555; font-size: 8.6pt; }
 .ai { color: #0f766e; }
-footer { margin-top: 4mm; padding-top: 1.5mm; border-top: 0.4pt solid #ddd; color: #666; font-size: 8.4pt; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1mm 4mm; margin-top: 4mm; padding-top: 1.5mm; border-top: 0.4pt solid #ddd; color: #666; font-size: 8.4pt; }
 </style>

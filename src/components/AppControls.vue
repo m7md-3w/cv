@@ -5,6 +5,9 @@ import { useTheme } from '@/composables/useTheme'
 
 const { t, lang, toggle: toggleLang } = useLang()
 const { theme, toggle: toggleTheme } = useTheme()
+// Saved as e.g. Mohammed-Omar-CV-EN-2026-11.pdf; the ?src tells the download counter it came from this button.
+const pdfEn = __CV_PDF_EN__
+const pdfAr = __CV_PDF_AR__
 </script>
 
 <template>
@@ -32,13 +35,13 @@ const { theme, toggle: toggleTheme } = useTheme()
     </button>
 
     <!-- Both PDFs are always offered, whatever language the page is in. -->
-    <a class="btn primary pdf" href="/cv-en.pdf" download :aria-label="t(ui.pdfEnLabel)">
+    <a class="btn primary pdf" href="/cv-en.pdf?src=button" :download="pdfEn" :aria-label="t(ui.pdfEnLabel)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
       </svg>
       <span>{{ t(ui.pdfEn) }}</span>
     </a>
-    <a class="btn primary pdf" href="/cv-ar.pdf" download :aria-label="t(ui.pdfArLabel)">
+    <a class="btn primary pdf" href="/cv-ar.pdf?src=button" :download="pdfAr" :aria-label="t(ui.pdfArLabel)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
       </svg>

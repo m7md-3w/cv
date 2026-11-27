@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { cvVersion, pdfFileName } from './scripts/version.mjs'
 
 /**
  * Two builds from one source:
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'CV_')
   const print = mode === 'print'
   const b64 = (s = '') => JSON.stringify(Buffer.from(s).toString('base64'))
+  const v = cvVersion()
   return {
     plugins: [vue()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
@@ -19,6 +21,10 @@ export default defineConfig(({ mode }) => {
       // Base64 so the address isn't a plain string in the bundle; decoded in the browser.
       __CONTACT_EMAIL_B64__: b64(env.CV_EMAIL),
       __CONTACT_WHATSAPP_B64__: b64(print ? env.CV_WHATSAPP : ''),
+      __CV_UPDATED__: JSON.stringify(v.updated),
+      __CV_VERSION__: JSON.stringify(v.id),
+      __CV_PDF_EN__: JSON.stringify(pdfFileName('en', v.updated)),
+      __CV_PDF_AR__: JSON.stringify(pdfFileName('ar', v.updated)),
     },
     build: {
       outDir: print ? 'dist-print' : 'dist',

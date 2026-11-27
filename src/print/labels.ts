@@ -12,4 +12,6 @@ export const pl = {
   also: { en: 'also', ar: 'وكذلك' },
   site: { en: 'Full interactive CV, live homelab map and certificates', ar: 'السيرة الكاملة التفاعلية وخريطة المختبر الحية والشهادات' },
   title: { en: 'Mohammed Omar · CV', ar: 'محمد عمر · السيرة الذاتية' },
+  updated: { en: 'Last updated', ar: 'آخر تحديث' },
+  version: { en: 'version', ar: 'الإصدار' },
 } as const satisfies Record<string, L>

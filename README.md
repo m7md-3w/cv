@@ -28,5 +28,12 @@ phone number is compiled only into the PDF build (CI fails if it ever reaches th
 and personal details are redacted from certificates with `scripts/redact_certs.py`, whose personal
 settings stay local.
 
+**Versioning:** the PDFs, file names (`Mohammed-Omar-CV-EN-2026-11.pdf`) and "Last updated" use the date and
+commit of the last change to `src/content`, `src/print` or `public/certificates`, not the build time.
+
+**Download counts:** `functions/cv-*.pdf.ts` serve the PDFs and log one anonymous row per download to the
+`cv-stats` D1 database (pdf, source, country, referring domain, browser family, bot flag; never IPs).
+`npm run stats` prints a report.
+
 **Deploy:** every push to `main` runs `.github/workflows/deploy.yml` (build → PDFs → Cloudflare Pages).
 New certificate: redact it, then `uv run scripts/cert_thumbs.py` and commit.

@@ -31,6 +31,11 @@ export const ui = {
   allCerts: { en: 'All certificates (Google Drive)', ar: 'جميع الشهادات (Google Drive)' },
   now: { en: 'Now', ar: 'حاليًا' },
   footerMade: { en: 'Designed and directed by Mohammed Omar.', ar: 'تصميم وإشراف: محمد عمر.' },
+  updated: { en: 'Last updated {date}', ar: 'آخر تحديث {date}' },
+  privacy: {
+    en: 'Anonymous download counts only: no cookies, no personal data.',
+    ar: 'نحسب عدد التنزيلات فقط وبشكل مجهول: بلا ملفات تعريف ارتباط ولا بيانات شخصية.',
+  },
   footerAi: {
     en: 'Built in pair-programming sessions with Claude Code by Anthropic.',
     ar: 'بُني في جلسات برمجة ثنائية مع Claude Code من Anthropic.',

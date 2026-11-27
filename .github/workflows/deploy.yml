@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: the CV's version = last commit that changed its content
 
       - uses: actions/setup-node@v4
         with:
