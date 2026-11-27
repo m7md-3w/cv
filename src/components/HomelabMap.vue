@@ -83,18 +83,25 @@ const neighbours = computed(() => {
 })
 
 // ------------------------------------------------------------------ layout (top → down)
-const W = 212, H = 54, GX = 20, GY = 64, INDENT = 20, ROW = 76, CAT_H = 24
+const H = 54, CAT_H = 24
+/** Desktop shows the tree at this zoom (phones fit it to the screen width). */
+const DESK_ZOOM = 1.1, PAD = 12, GAP_Y = 12
+/** Place the tree exactly, scaled to the box's width (fit-to-view centres it and leaves gaps). */
+function pinView() {
+  const zoom = (canvas.value?.clientWidth ?? flow.value.width) / flow.value.width
+  setViewport({ x: PAD * zoom, y: PAD * zoom, zoom })
+}
 
-const flow = computed(() => (wide.value ? wideLayout() : tallLayout()))
+const flow = computed(() => tallLayout())
 
 /**
- * Phones (portrait): one column, like a file tree. Each level is indented and hangs from
+ * One column, top down, like a file tree (phones and desktop alike). Each level is indented and hangs from
  * its parent's trunk line on the left; categories are stacked under the server.
  */
 function tallLayout() {
   const nodes: Node[] = []
   const edges: Edge[] = []
-  const TW = 236, STEP = 18, GAPY = 12
+  const TW = 236, STEP = 18, GAPY = GAP_Y
   const status = (n: MapNode) => (n.status ? t(mapUi.status[n.status]) : undefined)
   const dim = (id: string) => !!neighbours.value && !neighbours.value.has(id)
   let y = 0
@@ -154,134 +161,38 @@ function tallLayout() {
     if (!showTraffic.value && !on) continue
     edges.push({ id: `traffic:${l.from}->${l.to}`, source: l.from, target: l.to, sourceHandle: 'r', targetHandle: 'r', type: 'default', animated: true, class: ['traffic', on ? 'hl' : ''].join(' '), zIndex: 10 })
   }
-  return { nodes, edges, aspect: `${maxX + 16} / ${y + 8}`, tall: true }
+    // A margin all round; on desktop also room on the right for the traffic curves.
+  const w = maxX + 2 * PAD + (wide.value ? 80 : 0)
+  const h = y - GAP_Y + 2 * PAD
+  return { nodes, edges, width: w, aspect: `${w} / ${h}` }
 }
 
-/** Wide screens: a classic top-down tree, categories side by side. */
-function wideLayout() {
-  const nodes: Node[] = []
-  const edges: Edge[] = []
-  const status = (n: MapNode) => (n.status ? t(mapUi.status[n.status]) : undefined)
-  const dim = (id: string) => !!neighbours.value && !neighbours.value.has(id)
-  const card = (n: MapNode, x: number, y: number, width = W): Node => ({
-    id: n.id,
-    type: 'card',
-    position: { x, y },
-    data: { label: label(n), tech: n.tech, status: n.status, statusText: status(n), kind: n.kind, width, dim: dim(n.id), active: focus.value === n.id },
-  })
-  const tree = (from: string, to: string, sourceHandle = 'b', targetHandle = 't') =>
-    edges.push({
-      id: `tree:${from}->${to}`,
-      source: from,
-      target: to,
-      sourceHandle,
-      targetHandle,
-      type: 'smoothstep',
-      class: ['tree', neighbours.value && !(neighbours.value.has(from) && neighbours.value.has(to)) ? 'dim' : ''].join(' '),
-    })
-
-  // Machines and the services under them, grouped by category (columns, in catalog order).
-  const machines = data.value.nodes.filter((n) => n.kind === 'host')
-  const servicesOf = (h: string) => data.value.nodes.filter((n) => n.host === h)
-  const categoriesOf = (h: string) => [...new Set(servicesOf(h).map((s) => s.category ?? ''))]
-  const span = (h: string) => Math.max(1, categoriesOf(h).length) * (W + GX) - GX
-
-  // Level 2: machines. A machine with services is centred over its own block of columns;
-  // a machine without services (a leaf) sits right beside the previous machine, so the
-  // chain above stays centred instead of leaning to one side.
-  const levelY = (i: number) => i * (H + GY)
-  let x = 0
-  let lastMachineX = -Infinity
-  const machineX = new Map<string, number>()
-  const ordered = [...machines].sort((a, b) => categoriesOf(b.id).length - categoriesOf(a.id).length)
-  for (const m of ordered) {
-    const cats = categoriesOf(m.id)
-    if (!cats.length) {
-      const mx = Math.max(lastMachineX + W + GX * 4, 0)
-      machineX.set(m.id, mx)
-      nodes.push(card(m, mx, levelY(2)))
-      lastMachineX = mx
-      x = Math.max(x, mx + W + GX * 3)
-      continue
-    }
-    const w = span(m.id)
-    machineX.set(m.id, x + w / 2 - W / 2)
-    cats.forEach((c, ci) => {
-      const cx = x + ci * (W + GX)
-      const cy = levelY(3)
-      const cid = `cat:${m.id}:${c}`
-      nodes.push({ id: cid, type: 'card', position: { x: cx, y: cy }, selectable: false, data: { label: cat(c), kind: 'category', width: W, dim: !!neighbours.value } })
-      tree(m.id, cid)
-      servicesOf(m.id)
-        .filter((s) => (s.category ?? '') === c)
-        .forEach((s, si) => {
-          nodes.push(card(s, cx + INDENT, cy + CAT_H + 16 + si * ROW, W - INDENT))
-          tree(cid, s.id, 'trunk', 'l')
-        })
-    })
-    nodes.push(card(m, machineX.get(m.id)!, levelY(2)))
-    lastMachineX = machineX.get(m.id)!
-    x += w + GX * 3
-  }
-  const width = Math.max(x - GX * 3, W)
-
-  // Levels 0–1: the network chain above the machines, each centred over what it feeds.
-  const centreOver = (ids: string[]) => {
-    const xs = ids.map((id) => machineX.get(id) ?? nodePos.get(id)).filter((v): v is number => v !== undefined)
-    return xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : width / 2 - W / 2
-  }
-  const nodePos = new Map<string, number>()
-  const upstream = data.value.nodes.filter((n) => n.kind === 'device' || n.kind === 'external')
-  for (const level of [1, 0]) {
-    for (const n of upstream.filter((u) => (u.kind === 'device' ? 1 : 0) === level)) {
-      const children = [...network.value].filter(([, p]) => p === n.id).map(([c]) => c)
-      const nx = centreOver(children)
-      nodePos.set(n.id, nx)
-      nodes.push(card(n, nx, levelY(level)))
-    }
-  }
-  for (const [child, par] of network.value) tree(par, child)
-
-  // Traffic: everything on demand, or just the focused node's routes.
-  for (const l of traffic.value) {
-    const on = !!focus.value && (l.from === focus.value || l.to === focus.value)
-    if (!showTraffic.value && !on) continue
-    edges.push({
-      id: `traffic:${l.from}->${l.to}`,
-      source: l.from,
-      target: l.to,
-      sourceHandle: 'r',
-      targetHandle: 't',
-      type: 'default',
-      animated: true,
-      class: ['traffic', on ? 'hl' : ''].join(' '),
-      zIndex: 10,
-    })
-  }
-
-  const rows = Math.max(0, ...machines.map((m) => Math.max(0, ...categoriesOf(m.id).map((c) => servicesOf(m.id).filter((s) => (s.category ?? '') === c).length))))
-  const height = levelY(3) + CAT_H + 16 + rows * ROW
-  return { nodes, edges, aspect: `${width + 40} / ${height + 40}`, tall: false }
-}
-
-// ------------------------------------------------------------------ desktop vs phone
-
-
-const { zoomIn, zoomOut, fitView, setViewport } = useVueFlow('homelab')
+const { zoomIn, zoomOut, setViewport } = useVueFlow('homelab')
 
 // Full screen: the map takes the whole window (also how phones get a usable map).
 const expanded = ref(false)
+const canvas = ref<HTMLElement | null>(null)
 async function setExpanded(v: boolean) {
   expanded.value = v
   document.documentElement.style.overflow = v ? 'hidden' : ''
   await nextTick()
-  // Phones: a readable zoom from the top (drag to explore). Desktop: everything in view.
-  setTimeout(() => (v && !wide.value ? setViewport({ x: 8, y: 8, zoom: 1 }) : fitView({ padding: 0.04 })), 60)
+  // Full screen: a readable zoom from the top, centred (drag or scroll to explore).
+  setTimeout(() => {
+    if (!v) return pinView()
+    const zoom = wide.value ? DESK_ZOOM : 1
+    const room = canvas.value?.clientWidth ?? 0
+    setViewport({ x: Math.max(8, (room - flow.value.width * zoom) / 2), y: 8, zoom })
+  }, 60)
 }
 const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && expanded.value) setExpanded(false) }
-onMounted(() => window.addEventListener('keydown', onKey))
+const onResize = () => { if (!expanded.value) pinView() }
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('resize', onResize)
+})
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', onResize)
   document.documentElement.style.overflow = ''
 })
 
@@ -324,11 +235,17 @@ onBeforeUnmount(() => {
         <span class="key traffic-key" aria-hidden="true" />{{ t(mapUi.legendTraffic) }}
       </p>
 
-      <div class="canvas card" :class="{ tall: flow.tall }" :style="expanded ? undefined : { aspectRatio: flow.aspect }" @mouseleave="hovered = null">
-        <!-- :key rebuilds the map when the layout flips (e.g. a tablet is rotated), so it re-fits -->
+      <div class="body">
+      <div
+        ref="canvas"
+        class="canvas card"
+        :style="expanded ? undefined : { aspectRatio: flow.aspect, width: wide ? `${flow.width * DESK_ZOOM}px` : undefined }"
+        @mouseleave="hovered = null"
+      >
+        <!-- :key rebuilds the map when the screen crosses the desktop/phone width, so it re-fits -->
         <VueFlow
           id="homelab"
-          :key="flow.tall ? 'tall' : 'wide'"
+          :key="wide ? 'wide' : 'narrow'"
           :nodes="flow.nodes"
           :edges="flow.edges"
           :nodes-draggable="false"
@@ -341,12 +258,11 @@ onBeforeUnmount(() => {
           :prevent-scrolling="expanded"
           :min-zoom="0.12"
           :max-zoom="2"
-          fit-view-on-init
-          :fit-view-params="{ padding: flow.tall ? 0.02 : 0.04 }"
           @node-click="({ node }) => { if (node.data.kind !== 'category') selected = selected === node.id ? null : node.id }"
           @node-mouse-enter="({ node }) => { if (node.data.kind !== 'category') hovered = node.id }"
           @node-mouse-leave="hovered = null"
           @pane-click="selected = null"
+          @pane-ready="pinView"
         >
           <template #node-card="p"><MapNodeCard :data="p.data" /></template>
         </VueFlow>
@@ -362,6 +278,7 @@ onBeforeUnmount(() => {
           <p v-if="selectedNode.since" class="muted">{{ upFor(selectedNode.since) }}</p>
         </template>
         <p v-else class="muted">{{ t(mapUi.hint) }}</p>
+      </div>
       </div>
     </div>
 
@@ -383,7 +300,13 @@ html[data-lang='ar'] .summary { direction: rtl; }
 .tree-key { border-color: color-mix(in srgb, var(--muted) 70%, transparent); }
 .traffic-key { margin-inline-start: 0.75rem; border-top-style: dashed; border-color: var(--accent); }
 
-.canvas { width: 100%; max-height: 38rem; min-height: 16rem; padding: 0; overflow: hidden; }
+.canvas { width: 100%; max-width: 100%; padding: 0; overflow: hidden; }
+/* Desktop: the tree on one side, details beside it, staying in view while you scroll */
+@media (min-width: 861px) {
+  .body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .body .details { position: sticky; top: calc(4.5rem + env(safe-area-inset-top, 0px)); margin-top: 0; }
+}
+.stage.full .body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .stage.full {
   position: fixed;
   inset: 0;
@@ -393,8 +316,8 @@ html[data-lang='ar'] .summary { direction: rtl; }
   padding: calc(0.75rem + env(safe-area-inset-top, 0px)) var(--gutter) calc(0.75rem + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
 }
-.stage.full .canvas { flex: 1; max-height: none; min-height: 0; }
-.canvas.tall { max-height: none; min-height: 0; }
+.stage.full .canvas { flex: 1; width: 100%; min-height: 0; }
+.stage.full .details { position: static; margin-top: 0.75rem; }
 .sheet {
   position: fixed;
   left: var(--gutter);
