@@ -34,7 +34,7 @@ function client(ua: string): string {
   return `${family}${/Mobi|Android|iPhone|iPad/.test(ua) ? ' · mobile' : ''}`
 }
 
-/** A viewer may fetch one PDF in many byte ranges; only the first piece counts. */
+/** A viewer may fetch one PDF in many byte ranges; only the first piece counts (when the header is visible). */
 const firstPiece = (range: string | null) => !range || /^bytes=0-/.test(range)
 
 export async function servePdf(ctx: Ctx, lang: 'en' | 'ar'): Promise<Response> {
@@ -53,9 +53,14 @@ export async function servePdf(ctx: Ctx, lang: 'en' | 'ar'): Promise<Response> {
     const bot = BOT.test(ua) || !ua
     ctx.waitUntil(
       (async () => {
+        const row = [lang, url.searchParams.get('src') === 'button' ? 'button' : 'direct', request.cf?.country ?? null, referrer, bot ? 'bot' : client(ua), bot ? 1 : 0, meta.version]
+        // PDF viewers fetch one file in several requests (and Cloudflare doesn't show us the Range
+        // header), so the same pdf + browser + country within 60 s counts as one download.
         await env.STATS!.prepare(
-          'INSERT INTO downloads (pdf, source, country, referrer, client, is_bot, version) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        ).bind(lang, url.searchParams.get('src') === 'button' ? 'button' : 'direct', request.cf?.country ?? null, referrer, bot ? 'bot' : client(ua), bot ? 1 : 0, meta.version).run()
+          `INSERT INTO downloads (pdf, source, country, referrer, client, is_bot, version)
+           SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
+           WHERE NOT EXISTS (SELECT 1 FROM downloads WHERE pdf = ?1 AND client = ?5 AND country IS ?3 AND ts > datetime('now', '-60 seconds'))`,
+        ).bind(...row).run()
         // retention: now and then, drop rows older than a year
         if (Math.random() < 0.02) await env.STATS!.prepare("DELETE FROM downloads WHERE ts < datetime('now', '-365 days')").bind().run()
       })().catch(() => { /* never block or break a download */ }),
