@@ -94,15 +94,23 @@ html[data-lang='ar'] .txt { direction: rtl; }
 
 .section { padding-block: 3rem; border-top: 1px solid var(--border); }
 .section:first-child { border-top: 0; padding-top: 0; }
+/* Section names outrank the titles inside them (h3, ~1.1rem), like a printed CV. */
 .section > h2 {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1.5rem;
 }
-html[data-lang='ar'] .section > h2 { letter-spacing: 0; font-size: 0.95rem; }
+.section > h2::before {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-bottom: 0.6rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+html[data-lang='ar'] .section > h2 { font-size: 1.6rem; }
 .muted { color: var(--muted); }
 
 /* ---------------------------------------------------------------- shared pieces */

@@ -49,4 +49,7 @@ export const courses: readonly Certificate[] = [
   { date: '2026-10-08', title: { en: 'Python Fundamentals for Data Analysis', ar: 'أساسيات البايثون لتحليل البيانات' }, issuer: yanfaa, file: 'python-fundamentals.pdf' },
 ]
 
+/** Public folder: redacted copies. */
 export const certsDrive = 'https://drive.google.com/drive/folders/1CxfJ0u4CE8aA8JmvqDKSIQepEeC3vd9v?usp=sharing'
+/** Restricted folder: full copies. Drive shows visitors a "Request access" page. */
+export const certsFull = 'https://drive.google.com/drive/folders/1WuKYOQzQkME6_bVBuGuqOhW7CsRP-t4h?usp=sharing'

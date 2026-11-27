@@ -32,7 +32,12 @@ export const ui = {
   courses: { en: 'Courses', ar: 'الدورات' },
   view: { en: 'View', ar: 'عرض' },
   viewLabel: { en: 'View certificate (PDF, opens in a new tab)', ar: 'عرض الشهادة (PDF، في تبويب جديد)' },
-  allCerts: { en: 'All certificates (Google Drive)', ar: 'جميع الشهادات (Google Drive)' },
+  allCerts: { en: 'All certificates, redacted (Google Drive)', ar: 'جميع الشهادات، نسخ محجوبة (Google Drive)' },
+  fullCerts: { en: 'Request full copies', ar: 'طلب النسخ الكاملة' },
+  certsNote: {
+    en: 'Public copies hide my ID numbers, local entity names and family name; nothing else is changed. For full copies, request access and I will approve it.',
+    ar: 'النسخ العامة يُحجب فيها رقم الهوية، اسماء بعض الكيانات المحليه واسم العائلة فقط، دون أي تعديل آخر. للنسخ الكاملة اطلب الوصول وسأوافق عليه.',
+  },
   now: { en: 'Now', ar: 'حاليًا' },
   footerMade: { en: 'Designed and directed by Mohammed Omar.', ar: 'تصميم وإشراف: محمد عمر.' },
   updated: { en: 'Last updated {date}', ar: 'آخر تحديث {date}' },

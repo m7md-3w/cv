@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { certsDrive, courses, languageCerts } from '@/content/certificates'
+import { certsDrive, certsFull, courses, languageCerts } from '@/content/certificates'
 import CertPreview from './CertPreview.vue'
 import { ui } from '@/content/ui'
 import { useLang } from '@/composables/useLang'
@@ -27,12 +27,15 @@ const groups = [
   </div>
   <div class="links ctl">
     <a class="btn" :href="certsDrive" target="_blank" rel="noopener">{{ t(ui.allCerts) }}<span aria-hidden="true">↗</span></a>
+    <a class="btn" :href="certsFull" target="_blank" rel="noopener">{{ t(ui.fullCerts) }}<span aria-hidden="true">↗</span></a>
   </div>
+  <p class="certs-note txt muted">{{ t(ui.certsNote) }}</p>
 </template>
 
 <style scoped>
 .group + .group { margin-top: 1.75rem; }
 h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+.certs-note { margin: 0.75rem 0 0; max-width: 42rem; font-size: 0.82rem; }
 .certs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .cert {
   display: grid;
