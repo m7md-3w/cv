@@ -1,0 +1,13 @@
+{
+  "_comment": "Copy to redact.local.json (gitignored) and fill in. Patterns are case-insensitive regexes matched against single words.",
+  "surname": ["^family-name$", "^اسم-العائلة$"],
+  "name_parts": ["^(al)$"],
+  "first_name": "^first-name$",
+  "public": {
+    "2023-06-18": "step.pdf",
+    "2025-09-17": "ef-set.pdf"
+  },
+  "manual": {
+    "2021-12-21": [[438, 292, 464, 308]]
+  }
+}

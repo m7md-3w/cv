@@ -1,0 +1,43 @@
+import type { L } from './types'
+
+/** Interface strings (buttons, labels). Content lives in the other files. */
+export const ui = {
+  sections: { en: 'Sections', ar: 'الأقسام' },
+  switchLang: { en: 'العربية', ar: 'English' },
+  switchLangLabel: { en: 'Switch to Arabic', ar: 'التبديل إلى الإنجليزية' },
+  themeLight: { en: 'Light mode', ar: 'الوضع الفاتح' },
+  themeDark: { en: 'Dark mode', ar: 'الوضع الداكن' },
+  pdfEn: { en: 'PDF · EN', ar: 'PDF · EN' },
+  pdfAr: { en: 'PDF · AR', ar: 'PDF · ع' },
+  pdfEnLabel: { en: 'Download CV (English PDF)', ar: 'تنزيل السيرة الذاتية (PDF بالإنجليزية)' },
+  pdfArLabel: { en: 'Download CV (Arabic PDF)', ar: 'تنزيل السيرة الذاتية (PDF بالعربية)' },
+  comingSoon: { en: 'Content coming soon.', ar: 'المحتوى قريبًا.' },
+
+  ai: { en: 'AI', ar: 'الذكاء الاصطناعي' },
+  featured: { en: 'Featured', ar: 'مميّز' },
+  privateRepo: { en: 'Private repo (publishing soon)', ar: 'مستودع خاص (يُنشر قريبًا)' },
+  status: {
+    live: { en: 'Live', ar: 'يعمل' },
+    ongoing: { en: 'Ongoing', ar: 'مستمر' },
+    unlaunched: { en: 'Not launched', ar: 'لم يُطلق' },
+    shelved: { en: 'Shelved', ar: 'متوقف' },
+  },
+  present: { en: 'Present', ar: 'حتى الآن' },
+  earlierStint: { en: 'Earlier stint, same employer', ar: 'فترة سابقة لدى جهة العمل نفسها' },
+  languageTests: { en: 'Language tests', ar: 'اختبارات اللغة' },
+  courses: { en: 'Courses', ar: 'الدورات' },
+  view: { en: 'View', ar: 'عرض' },
+  viewLabel: { en: 'View certificate (PDF, opens in a new tab)', ar: 'عرض الشهادة (PDF، في تبويب جديد)' },
+  allCerts: { en: 'All certificates (Google Drive)', ar: 'جميع الشهادات (Google Drive)' },
+  now: { en: 'Now', ar: 'حاليًا' },
+  footerMade: { en: 'Designed and directed by Mohammed Omar.', ar: 'تصميم وإشراف: محمد عمر.' },
+  footerAi: {
+    en: 'Built in pair-programming sessions with Claude Code by Anthropic.',
+    ar: 'بُني في جلسات برمجة ثنائية مع Claude Code من Anthropic.',
+  },
+} as const
+
+// Every leaf must be a full translation.
+type Leaves<T> = T extends L ? T : { [K in keyof T]: Leaves<T[K]> }
+const _check: Leaves<typeof ui> = ui
+void _check

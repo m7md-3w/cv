@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-27T06:00:48Z",
+  "summary": {
+    "up": 18
+  },
+  "nodes": [
+    {
+      "id": "internet",
+      "kind": "external",
+      "label": "Internet"
+    },
+    {
+      "id": "router",
+      "kind": "device",
+      "label": "Router",
+      "tech": "ISP router (CGNAT)",
+      "description": "Home gateway. No inbound ports: the ISP puts it behind carrier-grade NAT.",
+      "status": "up"
+    },
+    {
+      "id": "optiplex",
+      "kind": "host",
+      "label": "Home server",
+      "tech": "Ubuntu Server 24.04 · Docker",
+      "description": "Runs everything below. Configured with Ansible from Git.",
+      "status": "up",
+      "since": "2026-11-21T13:27:12Z"
+    },
+    {
+      "id": "workstation",
+      "kind": "host",
+      "label": "Workstation",
+      "tech": "CachyOS · Sunshine",
+      "description": "Daily driver and game-streaming host.",
+      "status": "up"
+    },
+    {
+      "id": "cloudflared",
+      "kind": "service",
+      "label": "Secure tunnel",
+      "tech": "Cloudflare Tunnel (cloudflared)",
+      "category": "Edge & networking",
+      "description": "Publishes selected apps through an outbound tunnel, so no ports are opened at home.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T14:02:25Z"
+    },
+    {
+      "id": "nginx",
+      "kind": "service",
+      "label": "Reverse proxy",
+      "tech": "nginx (HTTP + TCP/UDP streams)",
+      "category": "Edge & networking",
+      "description": "Routes each domain to its app over direct IPv6 (when the ISP allows it), and relays game streaming.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:45Z"
+    },
+    {
+      "id": "pihole",
+      "kind": "service",
+      "label": "Network-wide DNS & ad blocking",
+      "tech": "Pi-hole",
+      "category": "Edge & networking",
+      "description": "Filters ads and trackers for every device on the network.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "ddclient",
+      "kind": "service",
+      "label": "Dynamic DNS",
+      "tech": "ddclient",
+      "category": "Edge & networking",
+      "description": "Keeps the home's public IPv6 address up to date in DNS.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:45Z"
+    },
+    {
+      "id": "jellyfin",
+      "kind": "service",
+      "label": "Movies & TV streaming",
+      "tech": "Jellyfin",
+      "category": "Media",
+      "description": "Self-hosted movies and TV, streamed to any device.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "navidrome",
+      "kind": "service",
+      "label": "Music streaming",
+      "tech": "Navidrome",
+      "category": "Media",
+      "description": "Personal music library, Subsonic-compatible.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "immich",
+      "kind": "service",
+      "label": "Photo & video backup",
+      "tech": "Immich (Postgres + pgvector, ML)",
+      "category": "Media",
+      "description": "Phone backups with face recognition and smart search.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "paperless",
+      "kind": "service",
+      "label": "Document archive",
+      "tech": "Paperless-ngx (Postgres, Tika, Gotenberg)",
+      "category": "Files & documents",
+      "description": "Scans become searchable, tagged PDFs via OCR.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "seafile",
+      "kind": "service",
+      "label": "File sync & sharing",
+      "tech": "Seafile (MariaDB, Redis)",
+      "category": "Files & documents",
+      "description": "Dropbox-style sync across devices.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "samba",
+      "kind": "service",
+      "label": "Network file shares",
+      "tech": "Samba (SMB)",
+      "category": "Files & documents",
+      "description": "Shared drives for the home network.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-27T03:20:03Z"
+    },
+    {
+      "id": "homeassistant",
+      "kind": "service",
+      "label": "Smart home hub",
+      "tech": "Home Assistant",
+      "category": "Home automation",
+      "description": "Automations and dashboards for the home's devices.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:48Z"
+    },
+    {
+      "id": "mariadb",
+      "kind": "service",
+      "label": "Shared SQL database",
+      "tech": "MariaDB",
+      "category": "Data",
+      "description": "Database server for apps and personal projects.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-21T13:25:42Z"
+    },
+    {
+      "id": "semaphore",
+      "kind": "service",
+      "label": "Infrastructure as code",
+      "tech": "Ansible + Semaphore UI",
+      "category": "Operations",
+      "description": "Server config lives in Git; a nightly run checks for drift.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-27T00:22:55Z"
+    },
+    {
+      "id": "coroot",
+      "kind": "service",
+      "label": "Monitoring & service map",
+      "tech": "Coroot (eBPF, Prometheus, ClickHouse)",
+      "category": "Operations",
+      "description": "Live metrics, logs and dependency map, kept 3 days.",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-27T01:36:32Z"
+    },
+    {
+      "id": "dashbot",
+      "kind": "service",
+      "label": "Dashbot",
+      "tech": "Python · Postgres · Redis",
+      "category": "Personal projects",
+      "description": "A full stack app. It shows statistics of Discord users growth. Has a fully functional UI at `dash.3node.net`",
+      "host": "optiplex",
+      "status": "up",
+      "since": "2026-11-25T21:29:07Z"
+    }
+  ],
+  "links": [
+    {
+      "from": "internet",
+      "to": "router"
+    },
+    {
+      "from": "internet",
+      "to": "cloudflared"
+    },
+    {
+      "from": "router",
+      "to": "optiplex"
+    },
+    {
+      "from": "router",
+      "to": "workstation"
+    },
+    {
+      "from": "router",
+      "to": "nginx"
+    },
+    {
+      "from": "cloudflared",
+      "to": "homeassistant"
+    },
+    {
+      "from": "cloudflared",
+      "to": "dashbot"
+    },
+    {
+      "from": "nginx",
+      "to": "jellyfin"
+    },
+    {
+      "from": "nginx",
+      "to": "navidrome"
+    },
+    {
+      "from": "nginx",
+      "to": "immich"
+    },
+    {
+      "from": "nginx",
+      "to": "paperless"
+    },
+    {
+      "from": "nginx",
+      "to": "seafile"
+    },
+    {
+      "from": "nginx",
+      "to": "homeassistant"
+    },
+    {
+      "from": "nginx",
+      "to": "workstation"
+    },
+    {
+      "from": "semaphore",
+      "to": "optiplex"
+    }
+  ]
+}

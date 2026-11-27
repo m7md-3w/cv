@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+# private working material (contacts, notes, prompts)
+prompts/
+Personal notes.txt
+CV/
+
+# personal redaction settings (names, places)
+scripts/redact.local.json
