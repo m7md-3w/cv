@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pymupdf>=1.24"]
+# dependencies = ["pymupdf>=1.24", "opencv-python-headless>=4.8", "numpy"]
 # ///
 """Redact certificate PDFs with black bars. Originals are only ever read.
 
@@ -11,6 +11,11 @@
 of birth) by text. --mode public also needs scripts/redact.local.json (gitignored; see
 redact.example.json): which words to hide, which files to publish, and fixed boxes for
 scans whose text layer is too garbled to search.
+
+--mode public also closes the ways back to the original: every QR code gets a bar (issuers
+like Yanfaa link theirs to the full, unredacted certificate) and every link is deleted
+(EF SET links to its hosted copy). The output is checked: no QR may still decode, no link
+may remain.
 
 What a bar removes, for real:
   - the text under it (it can't be copied or searched), and
@@ -27,10 +32,55 @@ import re
 import sys
 from pathlib import Path
 
+import cv2
+import numpy as np
 import pymupdf
 
 ID = re.compile(r"(?<!\d)[12]\d{9}(?!\d)")
 CONFIG = Path(__file__).with_name("redact.local.json")
+QR_DPI = 300  # small QR codes on a full-page render are missed below ~300 dpi
+qr = cv2.QRCodeDetector()
+
+
+def as_array(pix: pymupdf.Pixmap) -> np.ndarray:
+    if pix.alpha or pix.n != 3:
+        pix = pymupdf.Pixmap(pymupdf.csRGB, pix)  # gray/CMYK/alpha -> RGB
+        if pix.alpha:
+            pix = pymupdf.Pixmap(pix, 0)
+    return np.frombuffer(pix.samples, np.uint8).reshape(pix.h, pix.w, 3).copy()
+
+
+def render(page: pymupdf.Page) -> np.ndarray:
+    return as_array(page.get_pixmap(dpi=QR_DPI, alpha=False))
+
+
+def qr_rects(page: pymupdf.Page) -> list[pymupdf.Rect]:
+    """Every QR code on the page, found two ways: embedded images that decode as one,
+    and anything that looks like one on the rendered page (vector QRs, QRs inside scans)."""
+    out = []
+    for xref, *_ in page.get_images(full=True):
+        pix = pymupdf.Pixmap(page.parent, xref)
+        if pix.colorspace is None:
+            continue  # a stencil mask, not a picture
+        img = as_array(pix)
+        img = cv2.copyMakeBorder(img, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+        if qr.detectAndDecode(img)[0]:
+            out += page.get_image_rects(xref)
+    found, corners = qr.detectMulti(render(page))
+    if found:
+        scale = 72 / QR_DPI
+        for c in corners:
+            (x0, y0), (x1, y1) = c.min(axis=0) * scale, c.max(axis=0) * scale
+            out.append(pymupdf.Rect(x0, y0, x1, y1))
+    return [r + (-3, -3, 3, 3) for r in out]
+
+
+def leftover_qrs(doc: pymupdf.Document) -> list[str]:
+    found = []
+    for page in doc:
+        ok, data, *_ = qr.detectAndDecodeMulti(render(page))
+        found += [d for d in data if d] if ok else []
+    return found
 
 
 def load_config() -> dict:
@@ -61,7 +111,10 @@ def rects_for(page: pymupdf.Page, cfg: dict | None, prefix: str) -> list[pymupdf
                 out.append(pymupdf.Rect(w[:4]))
         if page.number == 0:
             out += [pymupdf.Rect(r) for r in cfg["manual"].get(prefix, [])]
-    return [r + (-2, -2, 2, 2) for r in out]
+    out = [r + (-2, -2, 2, 2) for r in out]
+    if cfg:
+        out += qr_rects(page)
+    return out
 
 
 def main() -> int:
@@ -89,15 +142,25 @@ def main() -> int:
                 page.add_redact_annot(r, fill=(0, 0, 0))
                 n += 1
             page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS)
+            if cfg:
+                for link in page.get_links():
+                    page.delete_link(link)
         if not cfg and n == 0:
             continue  # nothing to hide: don't copy it
         doc.save(a.out / name, garbage=4, deflate=True)
 
-        left = sum(len(ID.findall(p.get_text())) for p in pymupdf.open(a.out / name))
+        saved = pymupdf.open(a.out / name)
+        left = sum(len(ID.findall(p.get_text())) for p in saved)
         print(f"{n:2} bars, {left} IDs left in text | {name}")
         if left:
             print("   !! ID still present", file=sys.stderr)
             return 1
+        if cfg:
+            links = sum(len(p.get_links()) for p in saved)
+            qrs = leftover_qrs(saved)
+            if links or qrs:
+                print(f"   !! {links} links, QR codes still readable: {qrs}", file=sys.stderr)
+                return 1
     return 0
 
 
