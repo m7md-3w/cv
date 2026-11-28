@@ -30,6 +30,8 @@ export const arNodes: Record<string, { label: string; description?: string }> = 
   router: { label: 'الراوتر', description: 'بوابة المنزل. لا منافذ واردة: مزوّد الخدمة يضعه خلف NAT على مستوى الشبكة.' },
   optiplex: { label: 'الخادم المنزلي', description: 'يشغّل جميع الخدمات، ومُعدّ عبر Ansible من Git.' },
   workstation: { label: 'محطة العمل', description: 'جهازي اليومي ومضيف بث الألعاب.' },
+  printer: { label: 'الطابعة', description: 'الطابعة المستخدمة في المنزل.' },
+  switch: { label: 'مبدّل الشبكة', description: 'مبدّل شبكة مُدار بسرعة 2.5 جيجابت/ث، يُدار عبر واجهة ويب. الطراز: HC-SWTGW218AS' },
   cloudflared: { label: 'نفق آمن', description: 'ينشر تطبيقات مختارة عبر نفق صادر، دون فتح أي منافذ في المنزل.' },
   nginx: { label: 'الوكيل العكسي', description: 'يوجّه كل نطاق إلى تطبيقه عبر IPv6 مباشرة (حين يسمح المزوّد)، ويمرّر بث الألعاب.' },
   pihole: { label: 'DNS وحجب الإعلانات', description: 'يحجب الإعلانات والمتتبعات لكل أجهزة الشبكة.' },

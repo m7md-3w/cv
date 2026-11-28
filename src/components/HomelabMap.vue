@@ -37,8 +37,13 @@ const upCount = computed(() => services.value.filter((n) => n.status === 'up').l
 const mq = matchMedia('(min-width: 861px)')
 const wide = ref(mq.matches)
 const onMq = () => { wide.value = mq.matches }
-onMounted(() => mq.addEventListener('change', onMq))
-onBeforeUnmount(() => mq.removeEventListener('change', onMq))
+// Room for the details panel beside the tree? Below this (tablets, small laptops, phones) the
+// details open as a card at the bottom of the screen instead.
+const sideMq = matchMedia('(min-width: 1150px)')
+const side = ref(sideMq.matches)
+const onSideMq = () => { side.value = sideMq.matches }
+onMounted(() => { mq.addEventListener('change', onMq); sideMq.addEventListener('change', onSideMq) })
+onBeforeUnmount(() => { mq.removeEventListener('change', onMq); sideMq.removeEventListener('change', onSideMq) })
 
 // ------------------------------------------------------------------ the two kinds of line
 // Tree lines = where things live: the network chain (Internet → Router → machines), then
@@ -201,7 +206,11 @@ async function setExpanded(v: boolean) {
     setViewport({ x: Math.max(8, (room - flow.value.width * zoom) / 2), y: 8, zoom })
   }, 60)
 }
-const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && expanded.value) setExpanded(false) }
+const onKey = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') return
+  if (!side.value && selected.value) selected.value = null // close the card first
+  else if (expanded.value) setExpanded(false)
+}
 const onResize = () => { if (!expanded.value) pinView() }
 onMounted(() => {
   window.addEventListener('keydown', onKey)
@@ -286,9 +295,9 @@ onBeforeUnmount(() => {
         </VueFlow>
       </div>
 
-      <!-- Details for the selected box (on phones: a sheet at the bottom of the screen) -->
-      <div class="details txt" :class="{ sheet: !wide && selectedNode }" aria-live="polite">
-        <button v-if="!wide && selectedNode" class="btn icon close ctl" :aria-label="t(mapUi.close)" @click="selected = null">×</button>
+      <!-- Details for the selected box (narrower screens: a card at the bottom of the screen) -->
+      <div class="details txt" :class="{ sheet: !side && selectedNode }" aria-live="polite">
+        <button v-if="!side && selectedNode" class="btn icon close ctl" :aria-label="t(mapUi.close)" @click="selected = null">×</button>
         <template v-if="selectedNode">
           <b>{{ label(selectedNode) }}</b>
           <span v-if="selectedNode.tech" class="muted"> · <bdi dir="ltr">{{ selectedNode.tech }}</bdi></span>
@@ -319,8 +328,8 @@ html[data-lang='ar'] .summary { direction: rtl; }
 .traffic-key { margin-inline-start: 0.75rem; border-top-style: dashed; border-color: var(--accent); }
 
 .canvas { width: 100%; max-width: 100%; padding: 0; overflow: hidden; }
-/* Desktop: the tree on one side, details beside it, staying in view while you scroll */
-@media (min-width: 861px) {
+/* Wide desktop: the tree on one side, details beside it, staying in view while you scroll */
+@media (min-width: 1150px) {
   .body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .body .details { position: sticky; top: calc(4.5rem + env(safe-area-inset-top, 0px)); margin-top: 0; }
 }
@@ -336,10 +345,11 @@ html[data-lang='ar'] .summary { direction: rtl; }
 }
 .stage.full .canvas { flex: 1; width: 100%; min-height: 0; }
 .stage.full .details { position: static; margin-top: 0.75rem; }
-.sheet {
+.stage .details.sheet {
   position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
+  left: 50%;
+  width: min(34rem, calc(100vw - 2 * var(--gutter)));
+  transform: translateX(-50%);
   bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   z-index: 110;
   min-height: 0;
