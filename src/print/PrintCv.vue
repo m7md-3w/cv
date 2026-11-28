@@ -79,6 +79,7 @@ const courseGroups = computed(() => {
         <span class="sep">·</span><a :href="profile.github"><bdi dir="ltr">{{ github }}</bdi></a>
         <span class="sep">·</span><a :href="`https://${site}`"><bdi dir="ltr">{{ site }}</bdi></a>
       </p>
+      <p class="ai-line">{{ t(pl.aiNote) }}</p>
     </header>
 
     <section>
@@ -208,5 +209,6 @@ li { margin: 0.35mm 0; }
 .when { flex: none; color: #555; white-space: nowrap; }
 .note, .stack { margin-top: 0.4mm; color: #555; font-size: 8.6pt; }
 .ai { color: #0f766e; }
+.ai-line { margin: 1mm 0 0; color: #0f766e; font-size: 8.8pt; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1mm 4mm; margin-top: 4mm; padding-top: 1.5mm; border-top: 0.4pt solid #ddd; color: #666; font-size: 8.4pt; }
 </style>

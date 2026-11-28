@@ -2,8 +2,8 @@ import type { L } from './types'
 
 export const about: readonly L[] = [
   {
-    en: "I'm early in my career and I like solving problems end to end: writing the code, then running the servers, networks and containers it lives on. My home server is where I learn. It runs about twenty services, configured as code and monitored.",
-    ar: 'أنا في بداية مسيرتي المهنية، وأحب حل المشكلات من البداية إلى النهاية: أكتب الكود، ثم أدير الخوادم والشبكات والحاويات التي يعمل عليها. خادمي المنزلي هو مختبري للتعلّم؛ يشغّل قرابة عشرين خدمة، مُعدّة بالكامل كأكواد ومراقَبة باستمرار.',
+    en: "I'm early in my career and I like solving problems end to end: writing the code, then running the servers, networks and containers it lives on. My home server is where I learn. It runs about twenty services, configured as code and monitored. I'm security-minded and private by nature: I keep exposure to a minimum and share only what's needed, in my systems and in my life.",
+    ar: 'أنا في بداية مسيرتي المهنية، وأحب حل المشكلات من البداية إلى النهاية: أكتب الكود، ثم أدير الخوادم والشبكات والحاويات التي يعمل عليها. خادمي المنزلي هو مختبري للتعلّم؛ يشغّل قرابة عشرين خدمة، مُعدّة بالكامل كأكواد ومراقَبة باستمرار. أهتم بالأمن وأقدّر الخصوصية بطبعي: أُبقي المكشوف في حدّه الأدنى ولا أشارك إلا ما يلزم، في أنظمتي وفي حياتي.',
   },
   {
     en: 'I build with AI as a pair programmer. I set the direction, make the decisions, test on real hardware and review every change; the AI writes much of the code. A lot of what you see here, including this site and my homelab automation, was built that way with Claude Code by Anthropic. It lets me ship in days what would take me months alone, and every session teaches me something new.',
@@ -17,6 +17,6 @@ export const about: readonly L[] = [
 
 /** One-line summary for the PDF. */
 export const summary: L = {
-  en: 'Early-career systems administrator and developer. I run a self-hosted Linux server (about 20 Docker services, configured with Ansible, firewall as code, monitored), and build full-stack apps in Python, TypeScript and Vue, working with AI as a pair programmer.',
-  ar: 'مسؤول أنظمة ومطوّر في بداية مسيرته. أدير خادم Linux منزليًا (قرابة 20 خدمة على Docker، مُعدّ عبر Ansible، وجدار حماية كأكواد، ومراقَب)، وأبني تطبيقات متكاملة بـ Python وTypeScript وVue، مستعينًا بالذكاء الاصطناعي كشريك برمجة.',
+  en: 'Early-career systems administrator and developer, security-minded and privacy-conscious. I run a self-hosted Linux server (about 20 Docker services, configured with Ansible, firewall as code, monitored), and build full-stack apps in Python, TypeScript and Vue, working with AI as a pair programmer.',
+  ar: 'مسؤول أنظمة ومطوّر في بداية مسيرته، أهتم بالأمن السيبراني وبالخصوصية. أدير خادم Linux منزليًا (قرابة 20 خدمة على Docker، مُعدّ عبر Ansible، وجدار حماية كأكواد، ومراقَب)، وأبني تطبيقات متكاملة بـ Python وTypeScript وVue، مستعينًا بالذكاء الاصطناعي كشريك برمجة.',
 }

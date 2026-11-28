@@ -39,7 +39,46 @@ async function withMetadata(bytes, m) {
   doc.setCreationDate(date)
   doc.setModificationDate(date)
   doc.getInfoDict().set(PDFName.of('Version'), PDFHexString.fromText(m.version))
+  for (const page of doc.getPages()) screenOnlyLinkStyle(doc, page)
   return { bytes: await doc.save(), pages: doc.getPageCount() }
+}
+
+/**
+ * Links look blue and underlined on screen, but print as plain text.
+ * Each link gets an overlay annotation WITHOUT the Print flag, so viewers draw it and printers
+ * skip it. The overlay is a blue box in "Screen" blend mode (dark text turns blue, white paper
+ * stays white) plus a blue underline. It is read-only and sits under the link, so clicks still
+ * reach the link.
+ */
+const BLUE = [0.04, 0.28, 0.78]
+function screenOnlyLinkStyle(doc, page) {
+  const ctx = doc.context
+  const annots = page.node.Annots()
+  if (!annots) return
+  const overlays = []
+  for (let i = 0; i < annots.size(); i++) {
+    const a = annots.lookup(i)
+    if (a?.get(PDFName.of('Subtype'))?.toString() !== '/Link') continue
+    const [x0, y0, x1, y1] = a.lookup(PDFName.of('Rect')).asArray().map((n) => n.asNumber())
+    const h = y1 - y0
+    const ul = y0 + h * 0.2 // just under the baseline
+    const ops = [
+      '/Scr gs', `${BLUE.join(' ')} rg`, `${x0} ${y0} ${x1 - x0} ${h} re f`,
+      '/Nrm gs', `${BLUE.join(' ')} RG`, '0.6 w', `${x0} ${ul} m ${x1} ${ul} l S`,
+    ].join('\n')
+    const ap = ctx.register(ctx.stream(ops, {
+      Type: 'XObject', Subtype: 'Form', BBox: [x0, y0, x1, y1],
+      Resources: { ExtGState: { Scr: { Type: 'ExtGState', BM: 'Screen' }, Nrm: { Type: 'ExtGState', BM: 'Normal' } } },
+    }))
+    overlays.push(ctx.register(ctx.obj({
+      Type: 'Annot', Subtype: 'Underline', Rect: [x0, y0, x1, y1],
+      QuadPoints: [x0, y1, x1, y1, x0, y0, x1, y0], C: BLUE,
+      F: 64 | 128, // ReadOnly + Locked; no Print flag (4) = screen only
+      AP: { N: ap },
+    })))
+  }
+  // Overlays first, so the links stay on top for clicks.
+  for (const ref of overlays.reverse()) annots.insert(0, ref)
 }
 
 await mkdir(OUT, { recursive: true })

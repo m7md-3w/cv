@@ -22,14 +22,32 @@ export const pillars: readonly Pillar[] = [
     title: { en: 'Infrastructure', ar: 'البنية التحتية' },
     groups: [
       {
-        title: { en: 'Linux & self-hosting', ar: 'Linux والاستضافة الذاتية' },
+        title: { en: 'Servers & self-hosting', ar: 'الخوادم والاستضافة الذاتية' },
         items: ['Ubuntu Server', 'Arch (CachyOS)', 'Fedora (Nobara)', 'systemd', 'SSH', 'nginx', 'Cloudflare Tunnel', 'cron'],
         evidence: seeHomelab,
       },
       {
-        title: { en: 'Networks & security', ar: 'الشبكات والأمن' },
-        items: ['ufw / nftables', 'Firewall as code', 'IPv4 / IPv6 hardening', 'CGNAT & dynamic DNS', 'Netplan', 'ss / netstat', 'Aircrack-ng', 'Hashcat'],
+        title: { en: 'Networking', ar: 'الشبكات' },
+        items: ['ufw / nftables', 'Firewall as code', 'IPv4 / IPv6', 'CGNAT & dynamic DNS', 'Netplan', 'ss / netstat'],
         evidence: seeHomelab,
+      },
+      {
+        title: { en: 'Cybersecurity practices', ar: 'ممارسات الأمن السيبراني' },
+        items: [
+          'SSH hardening',
+          'Firewall audits',
+          'Zero open ports (Cloudflare Tunnel)',
+          'Webhook verification',
+          'Security headers (CSP)',
+          'Wi-Fi auditing (Aircrack-ng)',
+          'Password auditing (Hashcat)',
+        ],
+        evidence: seeHomelab,
+      },
+      {
+        title: { en: 'Privacy & data protection', ar: 'الخصوصية وحماية البيانات' },
+        items: ['Privacy by design', 'Data minimization', 'PII redaction', 'Cookie-free analytics', 'Secrets kept out of Git'],
+        evidence: { href: '#projects', label: { en: 'See this CV project', ar: 'شاهد مشروع هذه السيرة' } },
       },
       {
         title: { en: 'Containers & virtualization', ar: 'الحاويات والمحاكاة الافتراضية' },
@@ -70,8 +88,7 @@ export const pillars: readonly Pillar[] = [
       },
       {
         title: { en: 'Also comfortable with', ar: 'أجيد أيضًا' },
-        items: ['Microsoft 365', 'LibreOffice', 'FFmpeg', 'DaVinci Resolve', 'GIMP'],
-        pdf: false,
+        items: ['Windows 10 / 11', 'Microsoft 365', 'LibreOffice', 'FFmpeg', 'DaVinci Resolve', 'GIMP'],
       },
     ],
   },

@@ -85,7 +85,9 @@ const neighbours = computed(() => {
 // ------------------------------------------------------------------ layout (top → down)
 const H = 54, CAT_H = 24
 /** Desktop shows the tree at this zoom (phones fit it to the screen width). */
-const DESK_ZOOM = 1.1, PAD = 12, GAP_Y = 12
+const DESK_ZOOM = 1.1, PAD = 12, GAP_Y = 10
+/** Desktop: room on the right where the traffic lines run, one lane per source. */
+const LANES_W = 120, LANE_0 = 22, LANE_STEP = 22
 /** Place the tree exactly, scaled to the box's width (fit-to-view centres it and leaves gaps). */
 function pinView() {
   const zoom = (canvas.value?.clientWidth ?? flow.value.width) / flow.value.width
@@ -101,7 +103,7 @@ const flow = computed(() => tallLayout())
 function tallLayout() {
   const nodes: Node[] = []
   const edges: Edge[] = []
-  const TW = 236, STEP = 18, GAPY = GAP_Y
+  const TW = 280, STEP = 18, GAPY = GAP_Y
   const status = (n: MapNode) => (n.status ? t(mapUi.status[n.status]) : undefined)
   const dim = (id: string) => !!neighbours.value && !neighbours.value.has(id)
   let y = 0
@@ -128,7 +130,7 @@ function tallLayout() {
     if (isCat) {
       const c = id.split(':')[2] ?? ''
       nodes.push({ id, type: 'card', position: { x, y }, selectable: false, data: { label: cat(c), kind: 'category', width, dim: !!neighbours.value } })
-      y += CAT_H + GAPY
+      y += CAT_H + 8
     } else {
       const n = byId.value.get(id)!
       nodes.push({
@@ -137,7 +139,7 @@ function tallLayout() {
         position: { x, y },
         data: { label: label(n), tech: n.tech, status: n.status, statusText: status(n), kind: n.kind, width, dim: dim(id), active: focus.value === id },
       })
-      y += H + 14 + GAPY
+      y += H + 2 + GAPY
     }
     maxX = Math.max(maxX, x + width)
     if (parent) {
@@ -156,15 +158,30 @@ function tallLayout() {
   const roots = data.value.nodes.filter((n) => n.kind === 'external' || (!network.value.has(n.id) && n.kind !== 'service'))
   for (const r of roots) place(r.id, 0)
 
+  // Traffic. Desktop: each source gets its own vertical lane in the space right of the tree
+  // (shortest spans nearest the boxes), so lines leave the boxes and are easy to follow.
+  // Phones have no room for lanes and keep short curves.
+  const yOf = new Map(nodes.map((n) => [n.id, n.position.y]))
+  const span = new Map<string, number>()
+  for (const l of traffic.value) {
+    const d = Math.abs((yOf.get(l.to) ?? 0) - (yOf.get(l.from) ?? 0))
+    span.set(l.from, Math.max(span.get(l.from) ?? 0, d))
+  }
+  const lane = new Map([...span].sort((a, b) => a[1] - b[1]).map(([id], i) => [id, i]))
   for (const l of traffic.value) {
     const on = !!focus.value && (l.from === focus.value || l.to === focus.value)
     if (!showTraffic.value && !on) continue
-    edges.push({ id: `traffic:${l.from}->${l.to}`, source: l.from, target: l.to, sourceHandle: 'r', targetHandle: 'r', type: 'default', animated: true, class: ['traffic', on ? 'hl' : ''].join(' '), zIndex: 10 })
+    const route = wide.value
+      ? { type: 'smoothstep', pathOptions: { offset: LANE_0 + (lane.get(l.from) ?? 0) * LANE_STEP, borderRadius: 10 } }
+      : { type: 'default' }
+    edges.push({ id: `traffic:${l.from}->${l.to}`, source: l.from, target: l.to, sourceHandle: 'r', targetHandle: 'r', ...route, animated: true, class: ['traffic', on ? 'hl' : ''].join(' '), zIndex: 10 })
   }
-    // A margin all round; on desktop also room on the right for the traffic curves.
-  const w = maxX + 2 * PAD + (wide.value ? 80 : 0)
+  // A margin all round; on desktop also the traffic lanes on the right.
+  const w = maxX + 2 * PAD + (wide.value ? LANES_W : 0)
   const h = y - GAP_Y + 2 * PAD
-  return { nodes, edges, width: w, aspect: `${w} / ${h}` }
+  // Panning stops at the diagram's edges (the margin included).
+  const extent: [[number, number], [number, number]] = [[-PAD, -PAD], [w - PAD, h - PAD]]
+  return { nodes, edges, width: w, aspect: `${w} / ${h}`, extent }
 }
 
 const { zoomIn, zoomOut, setViewport } = useVueFlow('homelab')
@@ -256,6 +273,7 @@ onBeforeUnmount(() => {
           :zoom-on-pinch="wide || expanded"
           :zoom-on-double-click="false"
           :prevent-scrolling="expanded"
+          :translate-extent="flow.extent"
           :min-zoom="0.12"
           :max-zoom="2"
           @node-click="({ node }) => { if (node.data.kind !== 'category') selected = selected === node.id ? null : node.id }"
