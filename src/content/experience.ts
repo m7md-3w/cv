@@ -34,8 +34,8 @@ export const jobs: readonly Job[] = [
         ar: 'المساعدة في التوصيل عند الحاجة، خارج نطاق مهامي.',
       },
       {
-        en: "Built a website for the restaurant at the owners' request, outside my role.",
-        ar: 'بنيت موقعًا إلكترونيًا للمطعم بطلب من المُلّاك، خارج نطاق عملي.',
+        en: "Made a first-look website template for the restaurant at the owners' request, outside my role.",
+        ar: 'أعددت نموذجًا أوليًا لموقع المطعم بطلب من المُلّاك، خارج نطاق عملي.',
       },
     ],
     note: { en: 'Registered with GOSI', ar: 'مسجَّل في التأمينات الاجتماعية' },

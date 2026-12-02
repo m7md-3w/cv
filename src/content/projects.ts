@@ -182,8 +182,8 @@ export const projects: readonly Project[] = [
     year: '2026',
     bullets: [
       {
-        en: "A static website for the restaurant I work at, built in four days at the owners' request, outside my role. Shelved when they went with a third-party site.",
-        ar: 'موقع ثابت للمطعم الذي أعمل فيه، بنيته في أربعة أيام بطلب من المُلّاك وخارج نطاق عملي، وتوقف حين اعتمدوا موقعًا من جهة خارجية.',
+        en: "A first-look static template for a website for the restaurant I work at, made in four days at the owners' request, outside my role. Shelved when they went with a third-party site.",
+        ar: 'نموذج أولي ثابت لموقع المطعم الذي أعمل فيه، أعددته في أربعة أيام بطلب من المُلّاك وخارج نطاق عملي، وتوقف حين اعتمدوا موقعًا من جهة خارجية.',
       },
     ],
     stack: ['HTML', 'CSS'],
