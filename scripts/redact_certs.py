@@ -147,6 +147,10 @@ def main() -> int:
                     page.delete_link(link)
         if not cfg and n == 0:
             continue  # nothing to hide: don't copy it
+        if cfg:
+            # browsers show the title in the tab, and EF SET puts the full name in it
+            doc.set_metadata({})
+            doc.del_xml_metadata()
         doc.save(a.out / name, garbage=4, deflate=True)
 
         saved = pymupdf.open(a.out / name)
@@ -158,6 +162,9 @@ def main() -> int:
         if cfg:
             links = sum(len(p.get_links()) for p in saved)
             qrs = leftover_qrs(saved)
+            if saved.metadata.get("title") or saved.metadata.get("author") or saved.get_xml_metadata():
+                print("   !! document metadata still present", file=sys.stderr)
+                return 1
             if links or qrs:
                 print(f"   !! {links} links, QR codes still readable: {qrs}", file=sys.stderr)
                 return 1
