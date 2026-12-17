@@ -37,6 +37,8 @@ import numpy as np
 import pymupdf
 
 ID = re.compile(r"(?<!\d)[12]\d{9}(?!\d)")
+# verification codes, and printed page addresses that carry a record number
+CODE = re.compile(r"\b[0-9a-f]{24,}\b|https?://\S*\d{6,}", re.I)
 CONFIG = Path(__file__).with_name("redact.local.json")
 QR_DPI = 300  # small QR codes on a full-page render are missed below ~300 dpi
 qr = cv2.QRCodeDetector()
@@ -101,6 +103,7 @@ def rects_for(page: pymupdf.Page, cfg: dict | None, prefix: str) -> list[pymupdf
     words = page.get_text("words")
     out = [pymupdf.Rect(w[:4]) for w in words if ID.search(w[4])]
     if cfg:
+        out += [pymupdf.Rect(w[:4]) for w in words if CODE.search(w[4])]
         # name parts like "al" only count on the same line as the first name
         first_lines = [w[1] for w in words if cfg["first_name"] and cfg["first_name"].match(w[4])]
         for w in words:
@@ -165,8 +168,9 @@ def main() -> int:
             if saved.metadata.get("title") or saved.metadata.get("author") or saved.get_xml_metadata():
                 print("   !! document metadata still present", file=sys.stderr)
                 return 1
-            if links or qrs:
-                print(f"   !! {links} links, QR codes still readable: {qrs}", file=sys.stderr)
+            codes = sum(len(CODE.findall(p.get_text())) for p in saved)
+            if links or qrs or codes:
+                print(f"   !! {codes} codes, {links} links, QR codes still readable: {qrs}", file=sys.stderr)
                 return 1
     return 0
 
