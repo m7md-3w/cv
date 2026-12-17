@@ -87,7 +87,10 @@ export const projects: readonly Project[] = [
       en: 'Automated with Claude Code as pair programmer: I set the requirements, tested every step on the live server and reviewed every change.',
       ar: 'أُتمت مع Claude Code كشريك برمجة: أنا وضعت المتطلبات، واختبرت كل خطوة على الخادم الفعلي، وراجعت كل تغيير.',
     },
-    links: [{ href: '#homelab', label: { en: 'See the live map', ar: 'شاهد الخريطة الحية' }, kind: 'section' }],
+    links: [
+      { href: '#homelab', label: { en: 'See the live map', ar: 'شاهد الخريطة الحية' }, kind: 'section' },
+      repo('homelab', true),
+    ],
   },
   {
     id: 'desertnode',
@@ -145,7 +148,7 @@ export const projects: readonly Project[] = [
       en: 'Built with Claude Code. I designed the content and requirements and directed every decision; Claude wrote most of the code.',
       ar: 'بُني مع Claude Code. أنا صممت المحتوى والمتطلبات ووجّهت كل قرار، وكتب Claude معظم الكود.',
     },
-    links: [repo('cv')],
+    links: [repo('cv', true)],
   },
   {
     id: 'ytdl',

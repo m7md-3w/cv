@@ -37,3 +37,8 @@ commit of the last change to `src/content`, `src/print` or `public/certificates`
 
 **Deploy:** every push to `main` runs `.github/workflows/deploy.yml` (build → PDFs → Cloudflare Pages).
 New certificate: redact it, then `uv run scripts/cert_thumbs.py` and commit.
+
+## License
+
+The code is [MIT](LICENSE). My CV content is not: the texts in `src/content/` and the certificates in
+`public/certificates/` are personal, so please replace them with your own if you reuse this project.
