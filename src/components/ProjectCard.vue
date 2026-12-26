@@ -9,8 +9,13 @@ const props = defineProps<{ project: Project }>()
 const { t } = useLang()
 
 const tone = { live: 'green', ongoing: 'green', unlaunched: 'amber', shelved: 'grey' } as const
-const visibleLinks = computed(() => props.project.links.filter((l) => l.kind !== 'repo' || l.public))
-const hiddenRepo = computed(() => props.project.links.some((l) => l.kind === 'repo' && !l.public))
+const visibleLinks = computed(() => props.project.links.filter((l) => l.kind !== 'repo' || l.access === 'public'))
+// A private repo gets a note instead of a link: publishing soon, or staying private.
+const repoNote = computed(() => {
+  const hidden = props.project.links.find((l) => l.kind === 'repo' && l.access !== 'public')
+  if (!hidden) return null
+  return hidden.access === 'closed' ? ui.closedRepo : ui.privateRepo
+})
 </script>
 
 <template>
@@ -31,7 +36,7 @@ const hiddenRepo = computed(() => props.project.links.some((l) => l.kind === 're
       </ul>
     </div>
     <AiNote v-if="project.ai" :text="project.ai" />
-    <div v-if="visibleLinks.length || hiddenRepo" class="links ctl">
+    <div v-if="visibleLinks.length || repoNote" class="links ctl">
       <a
         v-for="l in visibleLinks"
         :key="l.href"
@@ -40,7 +45,7 @@ const hiddenRepo = computed(() => props.project.links.some((l) => l.kind === 're
         :href="l.href"
         v-bind="l.kind === 'section' ? {} : { target: '_blank', rel: 'noopener' }"
       >{{ t(l.label) }}<span aria-hidden="true">↗</span></a>
-      <span v-if="hiddenRepo" class="private muted">{{ t(ui.privateRepo) }}</span>
+      <span v-if="repoNote" class="private muted">{{ t(repoNote) }}</span>
     </div>
   </article>
 </template>

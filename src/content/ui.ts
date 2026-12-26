@@ -20,6 +20,7 @@ export const ui = {
   },
   featured: { en: 'Featured', ar: 'مميّز' },
   privateRepo: { en: 'Private repo (publishing soon)', ar: 'مستودع خاص (يُنشر قريبًا)' },
+  closedRepo: { en: 'Private repo (will not be published)', ar: 'مستودع خاص (لن يُنشر)' },
   status: {
     live: { en: 'Live', ar: 'يعمل' },
     ongoing: { en: 'Ongoing', ar: 'مستمر' },

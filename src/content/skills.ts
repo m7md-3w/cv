@@ -67,7 +67,7 @@ export const pillars: readonly Pillar[] = [
     groups: [
       {
         title: { en: 'Software engineering', ar: 'هندسة البرمجيات' },
-        items: ['Python', 'FastAPI', 'Pydantic', 'NiceGUI', 'multiprocessing', 'TypeScript', 'Vue 3', 'Git'],
+        items: ['Python', 'FastAPI', 'Pydantic', 'NiceGUI', 'multiprocessing', 'TypeScript', 'Node.js', 'Vue 3', 'Git'],
         evidence: seeProjects,
       },
       {

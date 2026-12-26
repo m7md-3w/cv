@@ -34,6 +34,17 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Theme switch (see useTheme.ts): the old theme stays put while the new one pours
+   down over it from the top. The mask is 2.5 screens tall: solid, then a soft edge
+   a quarter of a screen deep, then clear. Sliding it down reveals the new theme. */
+html.theme-wipe::view-transition-old(root),
+html.theme-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-wipe::view-transition-new(root) {
+  mask: linear-gradient(to bottom, #000 50%, transparent 60%) 0 100% / 100% 250% no-repeat;
+  animation: theme-pour 0.7s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes theme-pour { to { mask-position: 0 0; } }
 body {
   margin: 0;
   background: var(--bg);

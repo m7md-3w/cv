@@ -13,17 +13,20 @@ export interface Project {
   stack: readonly string[]
   /** How AI was involved. Shown on every project, by design. */
   ai?: L
-  links: readonly (LinkDef & { public?: boolean })[]
+  links: readonly (LinkDef & { access?: RepoAccess })[]
   featured?: boolean
   /** false = website only, not in the PDF. */
   pdf?: boolean
 }
 
-const repo = (name: string, isPublic = false): LinkDef & { public: boolean } => ({
+/** public = linked. soon = private for now, will be published. closed = private for good. */
+export type RepoAccess = 'public' | 'soon' | 'closed'
+
+const repo = (name: string, access: RepoAccess = 'soon'): LinkDef & { access: RepoAccess } => ({
   href: `https://github.com/m7md-3w/${name}`,
   label: { en: 'Source code', ar: 'الكود المصدري' },
   kind: 'repo',
-  public: isPublic, // private repos stay hidden until they're published
+  access, // only public repos are linked; the others show a note instead
 })
 
 export const projects: readonly Project[] = [
@@ -89,7 +92,7 @@ export const projects: readonly Project[] = [
     },
     links: [
       { href: '#homelab', label: { en: 'See the live map', ar: 'شاهد الخريطة الحية' }, kind: 'section' },
-      repo('homelab', true),
+      repo('homelab', 'public'),
     ],
   },
   {
@@ -117,7 +120,7 @@ export const projects: readonly Project[] = [
       en: 'Mostly written by hand over several months; I designed the logic. I used ChatGPT and Gemini as code generators and reviewers for the hard or unfamiliar parts.',
       ar: 'كتبت معظمه يدويًا على مدى عدة أشهر، وصممت منطقه بنفسي. استعنت بـ ChatGPT وGemini لتوليد الكود ومراجعته في الأجزاء الصعبة أو الجديدة عليّ.',
     },
-    links: [repo('deseertnode-framework')],
+    links: [repo('deseertnode-framework', 'closed')],
   },
   {
     id: 'cv',
@@ -148,18 +151,18 @@ export const projects: readonly Project[] = [
       en: 'Built with Claude Code. I designed the content and requirements and directed every decision; Claude wrote most of the code.',
       ar: 'بُني مع Claude Code. أنا صممت المحتوى والمتطلبات ووجّهت كل قرار، وكتب Claude معظم الكود.',
     },
-    links: [repo('cv', true)],
+    links: [repo('cv', 'public')],
   },
   {
     id: 'ytdl',
-    name: { en: 'YouTube audio downloader', ar: 'أداة تنزيل صوتيات YouTube' },
-    tagline: { en: 'Resumable bulk downloads', ar: 'تنزيل جماعي قابل للاستئناف' },
+    name: same('3PyD'),
+    tagline: { en: 'Resumable bulk audio and video downloads', ar: 'تنزيل جماعي قابل للاستئناف للصوت والفيديو' },
     status: 'shelved',
     year: '2024',
     bullets: [
       {
-        en: 'Desktop app (NiceGUI) for bulk MP3 downloads with yt-dlp and FFmpeg, in parallel with multiprocessing.',
-        ar: 'تطبيق مكتبي (NiceGUI) لتنزيل ملفات MP3 بالجملة عبر yt-dlp وFFmpeg، بالتوازي باستخدام multiprocessing.',
+        en: 'Local web app (NiceGUI) for bulk audio and video downloads with yt-dlp and FFmpeg, up to four at once in separate processes.',
+        ar: 'تطبيق ويب محلي (NiceGUI) لتنزيل الصوت والفيديو بالجملة عبر yt-dlp وFFmpeg، حتى أربعة تنزيلات معًا في عمليات منفصلة.',
       },
       {
         en: 'Logs every download by video ID: finished items are skipped, failures are retried, and cancelling never leaves duplicates.',
@@ -175,7 +178,7 @@ export const projects: readonly Project[] = [
       en: 'I designed the logic and wrote most of it; ChatGPT and Gemini helped as code generators and reviewers when I hit something new.',
       ar: 'صممت المنطق وكتبت معظمه بنفسي، واستعنت بـ ChatGPT وGemini لتوليد الكود ومراجعته حين واجهت شيئًا جديدًا.',
     },
-    links: [repo('3wsh-YouTube-downloade-2.0')],
+    links: [repo('3PyD', 'public')],
   },
   {
     id: 'restaurant',
@@ -185,12 +188,23 @@ export const projects: readonly Project[] = [
     year: '2026',
     bullets: [
       {
-        en: "A first-look static template for a website for the restaurant I work at, made in four days at the owners' request, outside my role. Shelved when they went with a third-party site.",
-        ar: 'نموذج أولي ثابت لموقع المطعم الذي أعمل فيه، أعددته في أربعة أيام بطلب من المُلّاك وخارج نطاق عملي، وتوقف حين اعتمدوا موقعًا من جهة خارجية.',
+        en: "Started as a first-look static template for the restaurant I work at, made in four days at the owners' request, outside my role. Shelved when they went with a third-party site.",
+        ar: 'بدأ نموذجًا أوليًا ثابتًا لموقع المطعم الذي أعمل فيه، أعددته في أربعة أيام بطلب من المُلّاك وخارج نطاق عملي، وتوقف حين اعتمدوا موقعًا من جهة خارجية.',
+      },
+      {
+        en: 'Rebuilt later as a one-page Vue 3 site: Arabic and English, light and dark mode, with the menu and branches read from CSV files, so content changes need no code.',
+        ar: 'أعدت بناءه لاحقًا كموقع من صفحة واحدة بـ Vue 3: بالعربية والإنجليزية، وبوضعين فاتح وداكن، وتُقرأ قائمة الطعام والفروع من ملفات CSV، فلا يحتاج تعديل المحتوى إلى كود.',
       },
     ],
-    stack: ['HTML', 'CSS'],
-    links: [repo('mr_bukh')],
+    stack: ['Vue 3', 'TypeScript', 'Vite', 'Tailwind CSS'],
+    ai: {
+      en: 'The rebuild was made with Claude Code and the UI UX Pro Max plugin, a design reference of UI styles, colour palettes, font pairings and UX guidelines that Claude draws on.',
+      ar: 'أُعيد بناؤه مع Claude Code وإضافة UI UX Pro Max، وهي مرجع تصميمي يضم أنماط واجهات ولوحات ألوان وأزواج خطوط وإرشادات لتجربة المستخدم يستعين به Claude.',
+    },
+    links: [
+      { href: 'https://mr-bukh.vercel.app', label: { en: 'Live demo', ar: 'العرض المباشر' }, kind: 'live' },
+      repo('mr_bukh-public', 'public'),
+    ],
     pdf: false,
   },
 ]
